@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word to PDF Converter</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Word to PDF Converter</h1>
+        <p>Convert your Word documents into PDF easily.</p>
+
+        <form id="uploadForm">
+            <input type="file" id="fileInput" accept=".docx" required>
+
+            <p id="fileName">Choose a Word document</p>
+
+            <button type="submit">Convert to PDF</button>
+        </form>
+
+        <p id="status"></p>
+
+        <a id="downloadLink" style="display:none;">
+            Download PDF
+        </a>
+    </div>
+
+    <script>
+        const form = document.getElementById("uploadForm");
+        const fileInput = document.getElementById("fileInput");
+        const fileName = document.getElementById("fileName");
+        const status = document.getElementById("status");
+        const downloadLink = document.getElementById("downloadLink");
+
+        fileInput.addEventListener("change", function() {
+            fileName.textContent = fileInput.files[0]?.name || "Choose a Word document";
+        });
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            status.textContent = "Converting...";
+            downloadLink.style.display = "none";
+
+            try {
+                const response = await fetch("/convert", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.detail || "Conversion failed");
+                }
+
+                status.textContent = "Conversion successful!";
+
+                downloadLink.href = result.download_url;
+                downloadLink.download = "";
+                downloadLink.style.display = "inline-block";
+
+            } catch (error) {
+                status.textContent = error.message;
+            }
+        });
+    </script>
+
+</body>
+</html>
